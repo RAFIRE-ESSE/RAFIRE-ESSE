@@ -16,7 +16,7 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 <a href="https://houseofesse.com" target="_blank">
   <img src="https://img.shields.io/badge/🌐%20houseofesse.com-live-blueviolet?style=for-the-badge&logo=vercel&logoColor=white" />
 </a>
-<img src="https://komarev.com/ghpvc/?username=RAFIRE-ESSE&style=for-the-badge&color=blueviolet&label=PROFILE+VIEWS" />
+<img src="https://vigneshwaran-cv.vercel.app/" />
 <img src="https://img.shields.io/badge/Open%20To-Collaboration-success?style=for-the-badge&logo=github" />
 
 </div>
