@@ -24,39 +24,9 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 <br />
 
 ---
-### 👾 `> whoami`
-
-<table>
-<tr>
-<td width="60%" valign="top">
-
-```python
-class Vigneshwaran:
-    name       = "Vigneshwaran S"
-    alias      = "RAFIRE-ESSE"
-    role       = "Founder & Lead Developer"
-    company    = "House of Esse"
-    location   = "India 🇮🇳"
-
-    domains    = [
-        "Machine Learning",
-        "Cryptography",
-        "3D Web Development",
-        "Creative Frontend"
-    ]
-
-    philosophy = """
-        "If you want to create something new,
-         do not hesitate to destroy the existing one."
-    """
-```
-
-</td>
-<td width="40%" valign="middle" align="center">
-  <img src="./assets/r2d2-poster.jpg" alt="Star Wars R2-D2 Vintage Poster" width="265" />
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="./assets/whoami-card.svg" alt="Vigneshwaran S — whoami" width="100%" />
+</p>
 
 ---
 
