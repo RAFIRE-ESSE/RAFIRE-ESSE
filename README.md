@@ -24,13 +24,14 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 <br />
 
 ---
-<img align="right" src="https://raw.githubusercontent.com/RAFIRE-ESSE/RAFIRE-ESSE/main/coder_dark_only.gif" width="340" alt="coding gif dark" />
-
 ### 👾 `> whoami`
+
+<table>
+<tr>
+<td width="60%" valign="top">
 
 ```python
 class Vigneshwaran:
-
     name       = "Vigneshwaran S"
     alias      = "RAFIRE-ESSE"
     role       = "Founder & Lead Developer"
@@ -45,12 +46,17 @@ class Vigneshwaran:
     ]
 
     philosophy = """
-        'If you want to create something new,
-         do not hesitate to destroy the existing one.'
+        "If you want to create something new,
+         do not hesitate to destroy the existing one."
     """
 ```
 
-<br clear="right" />
+</td>
+<td width="40%" valign="middle" align="center">
+  <img src="./assets/r2d2-poster.jpg" alt="Star Wars R2-D2 Vintage Poster" width="265" />
+</td>
+</tr>
+</table>
 
 ---
 
