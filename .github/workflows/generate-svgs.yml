@@ -1,0 +1,45 @@
+name: Generate Profile SVGs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - profile.json
+      - scripts/generate_svgs.py
+      - assets/r2d2-poster.jpg
+      - assets/cad-wireframe.png
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-svgs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pillow
+
+      - name: Regenerate SVGs from profile.json
+        run: python scripts/generate_svgs.py
+
+      - name: Commit updated SVGs if changed
+        run: |
+          if [ -n "$(git status --porcelain assets/whoami-card.svg assets/featured-house-of-esse.svg)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/whoami-card.svg assets/featured-house-of-esse.svg
+            git commit -m "chore: regenerate profile SVGs from profile.json [skip ci]"
+            git push
+          else
+            echo "SVGs already up to date."
+          fi

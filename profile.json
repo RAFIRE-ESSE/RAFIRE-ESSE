@@ -1,0 +1,81 @@
+{
+  "whoami": {
+    "header": "> whoami",
+    "name": "Vigneshwaran S",
+    "alias": "RAFIRE-ESSE",
+    "role": "Founder & Lead Developer",
+    "company": "House of Esse",
+    "location": "India",
+    "show_indian_flag": true,
+    "domains": [
+      "Machine Learning",
+      "Cryptography",
+      "3D Web Development",
+      "Creative Frontend"
+    ],
+    "philosophy": [
+      "If you want to create something new,",
+      "do not hesitate to destroy the existing one."
+    ],
+    "poster_path": "assets/r2d2-poster.jpg",
+    "theme": {
+      "frame_bg": "#48662a",
+      "frame_border": "#2f451a",
+      "card_bg": "#0d141e",
+      "card_border": "#1f2c3d"
+    }
+  },
+  "featured_work": {
+    "section_label": "02 // FEATURED WORK",
+    "meta": "SOLO-BUILT · 2024 – PRESENT",
+    "cta_label": "VISIT HOUSEOFESSE.ORG ↗",
+    "title": "HOUSE OF ESSE",
+    "role": "FOUNDER & LEAD DEVELOPER",
+    "summary_prefix": "Live",
+    "summary_bold": "2D & 3D apparel mockup & parametric CAD",
+    "summary_suffix": "platform —",
+    "summary_line_2_prefix": "160+ real-time mockups for web & desktop with",
+    "summary_line_2_accent": "4K video & image export",
+    "highlights": [
+      {
+        "id": "01",
+        "text": "160+ real-time 2D/3D mockups & 3D model simulation",
+        "tag": "WEBGL"
+      },
+      {
+        "id": "02",
+        "text": "Moss LLM-to-Blender sync & 4K HD video/image export",
+        "tag": "BLENDER"
+      },
+      {
+        "id": "03",
+        "text": "Web & desktop platform · Full cloud & AWS infra",
+        "tag": "FULL-STACK"
+      }
+    ],
+    "stack": [
+      { "label": "01 // UI", "name": "REACT.JS" },
+      { "label": "02 // 3D", "name": "THREE.JS" },
+      { "label": "03 // API", "name": "NODE.JS" },
+      { "label": "04 // RENDER", "name": "BLENDER" }
+    ],
+    "poster": {
+      "title": "HOUSE OF ESSE",
+      "subtitle": "3D FASHION CAD · EST. 2024",
+      "fig_label": "FIG. 02 // PARAMETRIC CAD",
+      "footer_right": "160+ MOCKUPS · 4K",
+      "source_image": "assets/cad-wireframe.png",
+      "crop_top_px": 24
+    },
+    "theme": {
+      "bg": "#0d1117",
+      "surface": "#161b22",
+      "border": "#30363d",
+      "divider": "#21262d",
+      "muted": "#8b949e",
+      "accent": "#7da653",
+      "olive": "#48662a",
+      "cream": "#e8e1c7"
+    }
+  }
+}
