@@ -13,8 +13,8 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
   ╚═══╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝╚══════╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝
 ```
 
-<a href="https://houseofesse.com" target="_blank">
-  <img src="https://img.shields.io/badge/🌐%20houseofesse.com-live-blueviolet?style=for-the-badge&logo=vercel&logoColor=white" />
+<a href="https://houseofesse.org" target="_blank">
+  <img src="https://img.shields.io/badge/🌐%20houseofesse.org-live-blueviolet?style=for-the-badge&logo=vercel&logoColor=white" />
 </a>
 <img src="https://vigneshwaran-cv.vercel.app/" />
 <img src="https://img.shields.io/badge/Open%20To-Collaboration-success?style=for-the-badge&logo=github" />
@@ -31,7 +31,7 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 ---
 
 <p align="center">
-  <a href="https://houseofesse.com" target="_blank">
+  <a href="https://houseofesse.org" target="_blank">
     <img src="./assets/featured-house-of-esse.svg" alt="Featured Work — House of Esse" width="100%" />
   </a>
 </p>
