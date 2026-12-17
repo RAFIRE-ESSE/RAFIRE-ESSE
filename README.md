@@ -30,43 +30,11 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 
 ---
 
-### ◈ Featured Work — [House of Esse](https://houseofesse.com)
-
-<div align="center">
-
-<table>
-<tr>
-<td width="60%">
-
-> **Founder & Lead Developer** · 2024 – Present
-
-A **cloud-based interactive 3D design workspace** for clothing — where fashion meets technology. Users can design, texture, and render garments in real-time and export to **video and image formats**.
-
-**What I built, alone, from scratch:**
-
-- ⇄ Interactive 3D garment design canvas
-- ⇄ Real-time texture mapping & coloring engine
-- ⇄ Garment-to-video & image rendering pipeline
-- ⇄ Full cloud infrastructure from zero
-- ⇄ End-to-end: Frontend → Backend → 3D Pipeline
-
-</td>
-<td width="40%" align="center">
-
-<img src="https://img.shields.io/badge/React.js-61DAFB?style=for-the-badge&logo=react&logoColor=black" /><br/>
-<img src="https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=three.js&logoColor=white" /><br/>
-<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" /><br/>
-<img src="https://img.shields.io/badge/Blender-E87D0D?style=for-the-badge&logo=blender&logoColor=white" /><br/>
-
-<br/>
-
-[![Visit Site](https://img.shields.io/badge/🚀%20VISIT%20LIVE%20SITE-houseofesse.com-blueviolet?style=for-the-badge)](https://houseofesse.com)
-
-</td>
-</tr>
-</table>
-
-</div>
+<p align="center">
+  <a href="https://houseofesse.com" target="_blank">
+    <img src="./assets/featured-house-of-esse.svg" alt="Featured Work — House of Esse" width="100%" />
+  </a>
+</p>
 
 ---
 
