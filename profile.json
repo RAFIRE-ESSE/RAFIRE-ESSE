@@ -25,57 +25,25 @@
       "card_border": "#1f2c3d"
     }
   },
-  "featured_work": {
-    "section_label": "02 // FEATURED WORK",
-    "meta": "SOLO-BUILT · 2024 – PRESENT",
-    "cta_label": "VISIT HOUSEOFESSE.ORG ↗",
-    "title": "HOUSE OF ESSE",
-    "role": "FOUNDER & LEAD DEVELOPER",
-    "summary_prefix": "Live",
-    "summary_bold": "2D & 3D apparel mockup & parametric CAD",
-    "summary_suffix": "platform —",
-    "summary_line_2_prefix": "160+ real-time mockups for web & desktop with",
-    "summary_line_2_accent": "4K video & image export",
-    "highlights": [
-      {
-        "id": "01",
-        "text": "160+ real-time 2D/3D mockups & 3D model simulation",
-        "tag": "WEBGL"
-      },
-      {
-        "id": "02",
-        "text": "Moss LLM-to-Blender sync & 4K HD video/image export",
-        "tag": "BLENDER"
-      },
-      {
-        "id": "03",
-        "text": "Web & desktop platform · Full cloud & AWS infra",
-        "tag": "FULL-STACK"
-      }
-    ],
-    "stack": [
-      { "label": "01 // UI", "name": "REACT.JS" },
-      { "label": "02 // 3D", "name": "THREE.JS" },
-      { "label": "03 // API", "name": "NODE.JS" },
-      { "label": "04 // RENDER", "name": "BLENDER" }
-    ],
-    "poster": {
+  "featured_posters": {
+    "cafa6": {
+      "title": "PROTEIN FUNCTION PREDICTION",
+      "title_size": 20,
+      "subtitle": "CAFA 6 BIOINFORMATICS",
+      "fig_label": "FIG. 01 // CAFA 6",
+      "footer_right": "FALSE POSITIVES -15%",
+      "mode": "direct",
+      "source_image": "assets/cafa6-protein.png"
+    },
+    "house_of_esse": {
       "title": "HOUSE OF ESSE",
-      "subtitle": "3D FASHION CAD · EST. 2024",
+      "title_size": 38,
+      "subtitle": "3D MOCKUP & CAD \u00b7 EST. 2024",
       "fig_label": "FIG. 02 // PARAMETRIC CAD",
-      "footer_right": "160+ MOCKUPS · 4K",
+      "footer_right": "160+ MOCKUPS \u00b7 4K",
+      "mode": "risograph_cad",
       "source_image": "assets/cad-wireframe.png",
       "crop_top_px": 24
-    },
-    "theme": {
-      "bg": "#0d1117",
-      "surface": "#161b22",
-      "border": "#30363d",
-      "divider": "#21262d",
-      "muted": "#8b949e",
-      "accent": "#7da653",
-      "olive": "#48662a",
-      "cream": "#e8e1c7"
     }
   }
 }

@@ -30,11 +30,48 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 
 ---
 
-<p align="center">
-  <a href="https://houseofesse.org" target="_blank">
-    <img src="./assets/featured-house-of-esse.svg" alt="Featured Work — House of Esse" width="100%" />
+<table width="100%">
+<tr>
+<td width="50%" align="left" valign="middle">
+  <b>02 // FEATURED WORK</b> &nbsp;·&nbsp; <sub>SOLO-BUILT · 2024 – PRESENT</sub>
+</td>
+<td width="50%" align="right" valign="middle">
+  <a href="https://github.com/RAFIRE-ESSE?tab=repositories" target="_blank">
+    <img src="https://img.shields.io/badge/VIEW_PROJECTS_%E2%86%97-48662a?style=for-the-badge" alt="View Projects" />
   </a>
-</p>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+  <a href="https://github.com/RAFIRE-ESSE/CAFA-6-Protein-Function-Prediction" target="_blank">
+    <img src="./assets/poster-cafa6.svg" alt="Protein Function Prediction — CAFA 6" width="320" />
+  </a>
+  <br/><br/>
+  <b>Protein Function Prediction (CAFA 6)</b><br/>
+  <sub>ESM-2 &amp; ProtBERT fusion · ~15% fewer false positives</sub>
+  <br/><br/>
+  <a href="https://github.com/RAFIRE-ESSE/CAFA-6-Protein-Function-Prediction" target="_blank">
+    <img src="https://img.shields.io/badge/GitHub-Repo-161b22?style=flat-square&logo=github" alt="CAFA 6 GitHub Repo" />
+  </a>
+  <a href="https://rjwave.org/ijedr/papers/IJEDR26A1130.pdf" target="_blank">
+    <img src="https://img.shields.io/badge/IJEDR-Published_Paper-48662a?style=flat-square" alt="CAFA 6 Published Paper" />
+  </a>
+</td>
+<td width="50%" align="center" valign="top">
+  <a href="https://houseofesse.org/" target="_blank">
+    <img src="./assets/poster-house-of-esse.svg" alt="House of Esse — 3D Fashion CAD" width="320" />
+  </a>
+  <br/><br/>
+  <b>House of Esse — 3D Fashion CAD</b><br/>
+  <sub>160+ real-time mockups · Moss LLM-to-Blender · 4K export</sub>
+  <br/><br/>
+  <a href="https://houseofesse.org/" target="_blank">
+    <img src="https://img.shields.io/badge/Live_Site-houseofesse.org-48662a?style=flat-square" alt="House of Esse Live Site" />
+  </a>
+  <img src="https://img.shields.io/badge/Stack-React%20·%20Three.js%20·%20Blender-161b22?style=flat-square" alt="House of Esse Stack" />
+</td>
+</tr>
+</table>
 
 ---
 

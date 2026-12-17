@@ -11,12 +11,11 @@ import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, DejaVu Sans Mono, monospace"
 COND = "Arial Narrow, DejaVu Sans Condensed, Liberation Sans Narrow, sans-serif"
-SANS = "-apple-system, BlinkMacSystemFont, Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif"
 
 
 def esc(value: str) -> str:
@@ -47,7 +46,6 @@ def build_whoami_svg(cfg: dict) -> str:
 
     location_str = cfg["location"]
     show_flag = bool(cfg.get("show_indian_flag", False))
-    # Approximate monospace advance at 13.5px (~8.15px/char) after `    location   = "`:
     flag_x = 54 + round((18 + len(location_str) + 1) * 8.05)
 
     domains = cfg["domains"]
@@ -165,7 +163,20 @@ def build_whoami_svg(cfg: dict) -> str:
 '''
 
 
-def build_risograph_poster(poster_cfg: dict) -> str:
+def build_cream_paper_base(riso_w: int = 392, riso_h: int = 418, seed: int = 7) -> Image.Image:
+    poster = Image.new("RGB", (riso_w, riso_h), (232, 225, 199))
+    random.seed(seed)
+    px_p = poster.load()
+    for y in range(riso_h):
+        for x in range(riso_w):
+            if random.random() < 0.18:
+                d = random.randint(-7, 5)
+                r, g, b = px_p[x, y]
+                px_p[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
+    return poster
+
+
+def render_cad_field(poster_cfg: dict, field_w: int = 352, field_h: int = 292) -> Image.Image:
     raw = Image.open(ROOT / poster_cfg["source_image"]).convert("L")
     crop_top = int(poster_cfg.get("crop_top_px", 0))
     cropped = raw.crop((0, crop_top, raw.width, raw.height))
@@ -174,20 +185,9 @@ def build_risograph_poster(poster_cfg: dict) -> str:
     target_h = int(target_w * cropped.height / cropped.width)
     up = cropped.resize((target_w, target_h), Image.Resampling.BICUBIC)
 
-    riso_w, riso_h = 392, 418
-    poster = Image.new("RGB", (riso_w, riso_h), (232, 225, 199))
-    random.seed(7)
-    px_p = poster.load()
-    for y in range(riso_h):
-        for x in range(riso_w):
-            if random.random() < 0.18:
-                d = random.randint(-7, 5)
-                r, g, b = px_p[x, y]
-                px_p[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
-
-    field_w, field_h = 352, 292
     field = Image.new("RGB", (field_w, field_h), (72, 102, 42))
     px_f = field.load()
+    random.seed(7)
 
     angle = math.radians(45)
     cos_a, sin_a = math.cos(angle), math.sin(angle)
@@ -222,10 +222,24 @@ def build_risograph_poster(poster_cfg: dict) -> str:
                         int(bg * (1 - a) + fg_col[1] * a),
                         int(bb * (1 - a) + fg_col[2] * a),
                     )
+    return field
+
+
+def build_standalone_poster_svg(poster_cfg: dict, seed: int = 7) -> str:
+    riso_w, riso_h = 392, 418
+    field_w, field_h = 352, 292
+    poster = build_cream_paper_base(riso_w, riso_h, seed=seed)
+
+    if poster_cfg.get("mode") == "risograph_cad":
+        field = render_cad_field(poster_cfg, field_w, field_h)
+    else:
+        src = Image.open(ROOT / poster_cfg["source_image"]).convert("RGB")
+        field = ImageOps.fit(src, (field_w, field_h), method=Image.Resampling.LANCZOS)
 
     poster.paste(field, (20, 88))
     draw_p = ImageDraw.Draw(poster)
-    for _ in range(280):
+    random.seed(seed + 1)
+    for _ in range(260):
         rx = random.randint(0, riso_w - 1)
         ry = random.randint(0, riso_h - 1)
         col = (232, 225, 199) if random.random() > 0.35 else (44, 62, 26)
@@ -233,105 +247,35 @@ def build_risograph_poster(poster_cfg: dict) -> str:
 
     buf = io.BytesIO()
     poster.save(buf, format="JPEG", quality=92, optimize=True)
-    return base64.b64encode(buf.getvalue()).decode("ascii")
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
+    title_size = float(poster_cfg.get("title_size", 34))
+    ls = "0.5" if len(poster_cfg["title"]) > 18 else "1.8"
+    title_y = 44 if title_size >= 34 else 42
 
-def build_featured_svg(cfg: dict) -> str:
-    t = cfg["theme"]
-    p = cfg["poster"]
-    b64_riso = build_risograph_poster(p)
-
-    # Dynamic highlight rows (y=216..396)
-    rows_svg = []
-    for idx, item in enumerate(cfg["highlights"]):
-        row_top = 216 + idx * 60
-        text_y = row_top + 35
-        tag = esc(item["tag"])
-        tag_w = max(68, len(item["tag"]) * 8 + 26)
-        tag_x = 576 - tag_w
-        if idx > 0:
-            rows_svg.append(f'<line x1="0" y1="{row_top}" x2="596" y2="{row_top}" stroke="{esc(t["divider"])}" stroke-width="1"/>')
-        rows_svg.append(
-            f'<text x="26" y="{text_y}" font-family="{FONT}" font-size="12" font-weight="700" fill="{esc(t["accent"])}">{esc(item["id"])}</text>'
-        )
-        rows_svg.append(
-            f'<text x="58" y="{text_y}" font-family="{SANS}" font-size="14" fill="#f5f5f5">{esc(item["text"])}</text>'
-        )
-        rows_svg.append(
-            f'<rect x="{tag_x}" y="{row_top + 19}" width="{tag_w}" height="22" fill="{esc(t["surface"])}" stroke="{esc(t["border"])}"/>'
-        )
-        rows_svg.append(
-            f'<text x="{tag_x + tag_w / 2:.1f}" y="{row_top + 34}" text-anchor="middle" font-family="{FONT}" font-size="10.5" fill="{esc(t["muted"])}">{tag}</text>'
-        )
-
-    # Dynamic stack columns across 596px width
-    stack = cfg["stack"]
-    col_w = 596 / max(1, len(stack))
-    stack_svg = []
-    for idx, s_item in enumerate(stack):
-        x0 = round(idx * col_w)
-        if idx > 0:
-            stack_svg.append(f'<line x1="{x0}" y1="396" x2="{x0}" y2="500" stroke="{esc(t["divider"])}" stroke-width="1"/>')
-        stack_svg.append(
-            f'<text x="{x0 + 20}" y="424" font-family="{FONT}" font-size="10" fill="{esc(t["muted"])}">{esc(s_item["label"])}</text>'
-        )
-        stack_svg.append(
-            f'<text x="{x0 + 20}" y="466" font-family="{FONT}" font-size="15" font-weight="700" fill="{esc(t["cream"])}">{esc(s_item["name"])}</text>'
-        )
-
-    cta_text = esc(cfg["cta_label"])
-    cta_w = max(210, len(cfg["cta_label"]) * 8 + 38)
-    cta_x = 1004 - cta_w
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500" role="img" aria-label="Featured Work {esc(cfg["title"])}">
-  <rect x="1" y="1" width="1022" height="498" fill="{esc(t["bg"])}" stroke="{esc(t["border"])}" stroke-width="2"/>
-
-  <line x1="0" y1="52" x2="1024" y2="52" stroke="{esc(t["border"])}" stroke-width="1.5"/>
-  <line x1="596" y1="52" x2="596" y2="500" stroke="{esc(t["border"])}" stroke-width="1.5"/>
-  <line x1="0" y1="216" x2="596" y2="216" stroke="{esc(t["border"])}" stroke-width="1.5"/>
-  <line x1="0" y1="396" x2="596" y2="396" stroke="{esc(t["border"])}" stroke-width="1.5"/>
-
-  <rect x="20" y="18" width="10" height="16" fill="{esc(t["olive"])}"/>
-  <text x="40" y="31" font-family="{FONT}" font-size="13.5" font-weight="700" fill="#f5f5f5" letter-spacing="1.5">{esc(cfg["section_label"])}</text>
-  <text x="576" y="31" text-anchor="end" font-family="{FONT}" font-size="11.5" fill="{esc(t["muted"])}">{esc(cfg["meta"])}</text>
-
-  <rect x="{cta_x}" y="11" width="{cta_w}" height="30" fill="{esc(t["cream"])}"/>
-  <text x="{cta_x + cta_w / 2:.1f}" y="30" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="700" fill="{esc(t["bg"])}" letter-spacing="0.5">{cta_text}</text>
-
-  <text x="24" y="114" font-family="{COND}" font-size="54" font-weight="700" fill="#ffffff" letter-spacing="1.5">{esc(cfg["title"])}</text>
-  <text x="26" y="140" font-family="{FONT}" font-size="12" font-weight="700" fill="{esc(t["accent"])}" letter-spacing="1">{esc(cfg["role"])}</text>
-  <text x="26" y="172" font-family="{SANS}" font-size="14.5" fill="#e5e5e5">{esc(cfg["summary_prefix"])} <tspan font-weight="700" fill="#ffffff">{esc(cfg["summary_bold"])}</tspan> {esc(cfg["summary_suffix"])}</text>
-  <text x="26" y="194" font-family="{SANS}" font-size="14.5" fill="{esc(t["muted"])}">{esc(cfg["summary_line_2_prefix"])} <tspan fill="{esc(t["cream"])}">{esc(cfg["summary_line_2_accent"])}</tspan>.</text>
-
-  {chr(10).join("  " + r for r in rows_svg)}
-
-  {chr(10).join("  " + s_line for s_line in stack_svg)}
-
-  <line x1="590" y1="52" x2="602" y2="52" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-  <line x1="596" y1="46" x2="596" y2="58" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-  <line x1="590" y1="216" x2="602" y2="216" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-  <line x1="596" y1="210" x2="596" y2="222" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-  <line x1="590" y1="396" x2="602" y2="396" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-  <line x1="596" y1="390" x2="596" y2="402" stroke="{esc(t["accent"])}" stroke-width="1.5"/>
-
-  <image x="614" y="67" width="392" height="418" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_riso}"/>
-
-  <text x="810" y="110" text-anchor="middle" font-family="{COND}" font-size="38" font-weight="700" fill="{esc(t["bg"])}" letter-spacing="2.5">{esc(p["title"])}</text>
-  <text x="810" y="132" text-anchor="middle" font-family="{FONT}" font-size="10.5" font-weight="700" fill="#3a5421" letter-spacing="2.5">{esc(p["subtitle"])}</text>
-
-  <rect x="634" y="155" width="352" height="292" fill="none" stroke="#1b2611" stroke-width="1.5"/>
-  <text x="634" y="468" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(p["fig_label"])}</text>
-  <text x="986" y="468" text-anchor="end" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(p["footer_right"])}</text>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {riso_w} {riso_h}" width="{riso_w}" height="{riso_h}" role="img" aria-label="{esc(poster_cfg["title"])} poster">
+  <image x="0" y="0" width="{riso_w}" height="{riso_h}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64}"/>
+  <text x="196" y="{title_y}" text-anchor="middle" font-family="{COND}" font-size="{title_size}" font-weight="700" fill="#0d1117" letter-spacing="{ls}">{esc(poster_cfg["title"])}</text>
+  <text x="196" y="66" text-anchor="middle" font-family="{FONT}" font-size="10.5" font-weight="700" fill="#3a5421" letter-spacing="2.2">{esc(poster_cfg["subtitle"])}</text>
+  <rect x="20" y="88" width="{field_w}" height="{field_h}" fill="none" stroke="#1b2611" stroke-width="1.5"/>
+  <text x="20" y="401" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(poster_cfg["fig_label"])}</text>
+  <text x="372" y="401" text-anchor="end" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(poster_cfg["footer_right"])}</text>
 </svg>
 '''
 
 
 def main() -> None:
     cfg = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
-    (ROOT / "assets").mkdir(parents=True, exist_ok=True)
-    (ROOT / "assets" / "whoami-card.svg").write_text(build_whoami_svg(cfg["whoami"]), encoding="utf-8")
-    (ROOT / "assets" / "featured-house-of-esse.svg").write_text(build_featured_svg(cfg["featured_work"]), encoding="utf-8")
-    print("Generated assets/whoami-card.svg and assets/featured-house-of-esse.svg")
+    assets = ROOT / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    (assets / "whoami-card.svg").write_text(build_whoami_svg(cfg["whoami"]), encoding="utf-8")
+    (assets / "poster-cafa6.svg").write_text(
+        build_standalone_poster_svg(cfg["featured_posters"]["cafa6"], seed=11), encoding="utf-8"
+    )
+    (assets / "poster-house-of-esse.svg").write_text(
+        build_standalone_poster_svg(cfg["featured_posters"]["house_of_esse"], seed=7), encoding="utf-8"
+    )
+    print("Generated assets/whoami-card.svg, assets/poster-cafa6.svg, and assets/poster-house-of-esse.svg")
 
 
 if __name__ == "__main__":
