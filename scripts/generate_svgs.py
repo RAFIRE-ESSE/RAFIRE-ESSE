@@ -11,7 +11,7 @@ import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, DejaVu Sans Mono, monospace"
@@ -22,14 +22,18 @@ def esc(value: str) -> str:
     return html.escape(str(value), quote=True)
 
 
+def img_to_b64(im: Image.Image, quality: int = 90) -> str:
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=quality, optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def build_whoami_svg(cfg: dict) -> str:
     theme = cfg["theme"]
     poster_file = ROOT / cfg["poster_path"]
     im = Image.open(poster_file).convert("RGB")
     im_resized = im.resize((580, int(580 * im.height / im.width)), Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    im_resized.save(buf, format="JPEG", quality=90, optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    b64 = img_to_b64(im_resized, quality=90)
 
     kw, cls_c, var_c, str_c, punc_c = "#ff7b72", "#ffa657", "#e6edf3", "#a5d6ff", "#c9d1d9"
 
@@ -163,25 +167,12 @@ def build_whoami_svg(cfg: dict) -> str:
 '''
 
 
-def build_cream_paper_base(riso_w: int = 392, riso_h: int = 418, seed: int = 7) -> Image.Image:
-    poster = Image.new("RGB", (riso_w, riso_h), (232, 225, 199))
-    random.seed(seed)
-    px_p = poster.load()
-    for y in range(riso_h):
-        for x in range(riso_w):
-            if random.random() < 0.18:
-                d = random.randint(-7, 5)
-                r, g, b = px_p[x, y]
-                px_p[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
-    return poster
-
-
-def render_cad_field(poster_cfg: dict, field_w: int = 352, field_h: int = 292) -> Image.Image:
+def render_cad_field(poster_cfg: dict, field_w: int = 310, field_h: int = 248) -> Image.Image:
     raw = Image.open(ROOT / poster_cfg["source_image"]).convert("L")
     crop_top = int(poster_cfg.get("crop_top_px", 0))
     cropped = raw.crop((0, crop_top, raw.width, raw.height))
 
-    target_w = 324
+    target_w = 278
     target_h = int(target_w * cropped.height / cropped.width)
     up = cropped.resize((target_w, target_h), Image.Resampling.BICUBIC)
 
@@ -191,12 +182,12 @@ def render_cad_field(poster_cfg: dict, field_w: int = 352, field_h: int = 292) -
 
     angle = math.radians(45)
     cos_a, sin_a = math.cos(angle), math.sin(angle)
-    spacing = 5.5
+    spacing = 5.2
     for y in range(field_h):
         for x in range(field_w):
             u = (x * cos_a - y * sin_a) % spacing
             v = (x * sin_a + y * cos_a) % spacing
-            if math.hypot(u - spacing / 2, v - spacing / 2) < 1.25:
+            if math.hypot(u - spacing / 2, v - spacing / 2) < 1.2:
                 px_f[x, y] = (57, 83, 32)
             elif random.random() < 0.04:
                 px_f[x, y] = (82, 114, 50)
@@ -225,43 +216,183 @@ def render_cad_field(poster_cfg: dict, field_w: int = 352, field_h: int = 292) -
     return field
 
 
-def build_standalone_poster_svg(poster_cfg: dict, seed: int = 7) -> str:
-    riso_w, riso_h = 392, 418
-    field_w, field_h = 352, 292
-    poster = build_cream_paper_base(riso_w, riso_h, seed=seed)
+def build_textured_olive_canvas(w: int, h: int, seed: int = 42) -> Image.Image:
+    """Create rich dark textured olive-charcoal canvas matching reference mockup."""
+    base = Image.new("RGB", (w, h), (44, 58, 32)) # #2c3a20
+    random.seed(seed)
+    px = base.load()
+    # Subtle top-to-bottom natural studio vignette + organic paper grain
+    for y in range(h):
+        # Slightly brighter slate-olive header region, deeper corners
+        v_shift = int(6 * math.sin(math.pi * y / h) - 3)
+        if y < 64:
+            v_shift += 5
+        for x in range(w):
+            h_shift = int(4 * math.sin(math.pi * x / w) - 2)
+            grain = random.randint(-4, 4) if random.random() < 0.65 else random.randint(-9, 8)
+            r = max(24, min(74, 44 + v_shift + h_shift + grain))
+            g = max(34, min(92, 58 + v_shift + h_shift + grain))
+            b = max(18, min(58, 32 + v_shift + h_shift + grain))
+            px[x, y] = (r, g, b)
+    return base
+
+
+def build_poster_card_bitmap(poster_cfg: dict, seed: int = 7) -> Image.Image:
+    pw, ph = 346, 366
+    fw, fh = 310, 248
+    card = Image.new("RGB", (pw, ph), (235, 229, 204)) # #ebe5cc warm cream paper
+    random.seed(seed)
+    px = card.load()
+    for y in range(ph):
+        for x in range(pw):
+            if random.random() < 0.2:
+                d = random.randint(-7, 5)
+                r, g, b = px[x, y]
+                px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
 
     if poster_cfg.get("mode") == "risograph_cad":
-        field = render_cad_field(poster_cfg, field_w, field_h)
+        field = render_cad_field(poster_cfg, fw, fh)
     else:
         src = Image.open(ROOT / poster_cfg["source_image"]).convert("RGB")
-        field = ImageOps.fit(src, (field_w, field_h), method=Image.Resampling.LANCZOS)
+        field = ImageOps.fit(src, (fw, fh), method=Image.Resampling.LANCZOS)
 
-    poster.paste(field, (20, 88))
-    draw_p = ImageDraw.Draw(poster)
-    random.seed(seed + 1)
-    for _ in range(260):
-        rx = random.randint(0, riso_w - 1)
-        ry = random.randint(0, riso_h - 1)
-        col = (232, 225, 199) if random.random() > 0.35 else (44, 62, 26)
-        draw_p.point((rx, ry), fill=col)
+    card.paste(field, (18, 82))
+    draw = ImageDraw.Draw(card)
+    for _ in range(220):
+        rx = random.randint(0, pw - 1)
+        ry = random.randint(0, ph - 1)
+        col = (235, 229, 204) if random.random() > 0.35 else (44, 62, 26)
+        draw.point((rx, ry), fill=col)
+    return card
 
-    buf = io.BytesIO()
-    poster.save(buf, format="JPEG", quality=92, optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
-    title_size = float(poster_cfg.get("title_size", 34))
-    ls = "0.5" if len(poster_cfg["title"]) > 18 else "1.8"
-    title_y = 44 if title_size >= 34 else 42
+def build_featured_slices(cfg: dict) -> dict[str, str]:
+    W, H = 1000, 500
+    ROW1_H = 64
+    ROW2_H = H - ROW1_H # 436
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {riso_w} {riso_h}" width="{riso_w}" height="{riso_h}" role="img" aria-label="{esc(poster_cfg["title"])} poster">
-  <image x="0" y="0" width="{riso_w}" height="{riso_h}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64}"/>
-  <text x="196" y="{title_y}" text-anchor="middle" font-family="{COND}" font-size="{title_size}" font-weight="700" fill="#0d1117" letter-spacing="{ls}">{esc(poster_cfg["title"])}</text>
-  <text x="196" y="66" text-anchor="middle" font-family="{FONT}" font-size="10.5" font-weight="700" fill="#3a5421" letter-spacing="2.2">{esc(poster_cfg["subtitle"])}</text>
-  <rect x="20" y="88" width="{field_w}" height="{field_h}" fill="none" stroke="#1b2611" stroke-width="1.5"/>
-  <text x="20" y="401" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(poster_cfg["fig_label"])}</text>
-  <text x="372" y="401" text-anchor="end" font-family="{FONT}" font-size="10" font-weight="700" fill="#2d3b1e">{esc(poster_cfg["footer_right"])}</text>
+    canvas = build_textured_olive_canvas(W, H, seed=99)
+
+    # Poster placements on full 1000x500 canvas (centered in left 500 and right 500)
+    pw, ph = 346, 366
+    left_px, left_py = 84, 98    # inside left half (x=14..500)
+    right_px, right_py = 570, 98 # inside right half (x=500..986)
+
+    # Soft drop shadows baked seamlessly into the textured canvas
+    shadow_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow_layer)
+    sdraw.rectangle([left_px + 6, left_py + 8, left_px + pw + 6, left_py + ph + 8], fill=(10, 15, 7, 155))
+    sdraw.rectangle([right_px + 6, right_py + 8, right_px + pw + 6, right_py + ph + 8], fill=(10, 15, 7, 155))
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=9))
+
+    canvas_rgba = canvas.convert("RGBA")
+    canvas_rgba = Image.alpha_composite(canvas_rgba, shadow_layer)
+    canvas = canvas_rgba.convert("RGB")
+
+    left_card = build_poster_card_bitmap(cfg["left_poster"], seed=11)
+    right_card = build_poster_card_bitmap(cfg["right_poster"], seed=7)
+    canvas.paste(left_card, (left_px, left_py))
+    canvas.paste(right_card, (right_px, right_py))
+
+    # Slice the raster canvas into 4 seamless regions:
+    # 1. Header Left:  (0, 0, 760, 64)
+    # 2. Header CTA:   (760, 0, 1000, 64)
+    # 3. Body Left:    (0, 64, 500, 500)
+    # 4. Body Right:   (500, 64, 1000, 500)
+    b64_h_left = img_to_b64(canvas.crop((0, 0, 760, ROW1_H)), quality=92)
+    b64_h_cta = img_to_b64(canvas.crop((760, 0, W, ROW1_H)), quality=92)
+    b64_b_left = img_to_b64(canvas.crop((0, ROW1_H, 500, H)), quality=92)
+    b64_b_right = img_to_b64(canvas.crop((500, ROW1_H, W, H)), quality=92)
+
+    border_col = "#6c7b60"
+    cross_col = "#c8d2bf"
+
+    # --- Slice 1: Header Left (760x64) ---
+    svg_h_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {ROW1_H}" width="760" height="{ROW1_H}" role="img" aria-label="{esc(cfg["section_label"])}">
+  <image x="0" y="0" width="760" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_left}"/>
+  <!-- Top & Left outer frame + bottom header divider -->
+  <polyline points="14,{ROW1_H} 14,12 760,12" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="14" y1="{ROW1_H - 1}" x2="760" y2="{ROW1_H - 1}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Label & meta -->
+  <rect x="30" y="30" width="9" height="14" fill="#6f8b4e"/>
+  <text x="48" y="42" font-family="{FONT}" font-size="14" font-weight="700" fill="#eef3e8" letter-spacing="1.4">{esc(cfg["section_label"])}</text>
+  <text x="500" y="42" text-anchor="middle" font-family="{FONT}" font-size="11.5" fill="#9fb092" letter-spacing="0.8">{esc(cfg["meta"])}</text>
+  <!-- Top half of center crosshair at x=500 -->
+  <line x1="500" y1="56" x2="500" y2="{ROW1_H}" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="494" y1="{ROW1_H - 1}" x2="506" y2="{ROW1_H - 1}" stroke="{cross_col}" stroke-width="1.3"/>
 </svg>
 '''
+
+    # --- Slice 2: Header CTA (240x64) ---
+    cta_txt = esc(cfg["cta_label"])
+    cta_w = max(168, len(cfg["cta_label"]) * 8 + 30)
+    cta_x = 224 - cta_w
+    svg_h_cta = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 {ROW1_H}" width="240" height="{ROW1_H}" role="img" aria-label="{cta_txt}">
+  <image x="0" y="0" width="240" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_cta}"/>
+  <polyline points="0,12 226,12 226,{ROW1_H}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="0" y1="{ROW1_H - 1}" x2="226" y2="{ROW1_H - 1}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Cream CTA Button -->
+  <rect x="{cta_x + 2}" y="25" width="{cta_w}" height="28" fill="#151c10" fill-opacity="0.45"/>
+  <rect x="{cta_x}" y="23" width="{cta_w}" height="28" fill="#ebe5cc" stroke="#1b2414" stroke-width="1"/>
+  <rect x="{cta_x + 3}" y="26" width="{cta_w - 6}" height="22" fill="none" stroke="#b8b093" stroke-width="0.8"/>
+  <text x="{cta_x + cta_w / 2:.1f}" y="41" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="#141a10" letter-spacing="0.6">{cta_txt}</text>
+</svg>
+'''
+
+    def poster_text_overlay(p_cfg: dict, px: int, py: int) -> str:
+        t_size = float(p_cfg.get("title_size", 32))
+        ls = "0.4" if len(p_cfg["title"]) > 18 else "1.5"
+        ty = py + (36 if t_size >= 30 else 35)
+        cx = px + pw / 2
+        return f'''  <text x="{cx:.1f}" y="{ty}" text-anchor="middle" font-family="{COND}" font-size="{t_size}" font-weight="700" fill="#141a10" letter-spacing="{ls}">{esc(p_cfg["title"])}</text>
+  <text x="{cx:.1f}" y="{py + 58}" text-anchor="middle" font-family="{FONT}" font-size="10" font-weight="700" fill="#3a5421" letter-spacing="1.8">{esc(p_cfg["subtitle"])}</text>
+  <rect x="{px + 18}" y="{py + 82}" width="310" height="248" fill="none" stroke="#1b2611" stroke-width="1.4"/>
+  <text x="{px + 18}" y="{py + 350}" font-family="{FONT}" font-size="9.5" font-weight="700" fill="#2d3b1e">{esc(p_cfg["fig_label"])}</text>
+  <text x="{px + 328}" y="{py + 350}" text-anchor="end" font-family="{FONT}" font-size="9.5" font-weight="700" fill="#2d3b1e">{esc(p_cfg["footer_right"])}</text>'''
+
+    # --- Slice 3: Body Left (CAFA 6, 500x436) ---
+    ly = left_py - ROW1_H # 34
+    svg_b_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["left_poster"]["title"])}">
+  <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_left}"/>
+  <!-- Outer left/bottom border + left side of center divider -->
+  <polyline points="14,0 14,{ROW2_H - 14} 500,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="499.4" y1="0" x2="499.4" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Half crosshairs at center divider -->
+  <line x1="494" y1="0" x2="500" y2="0" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="499.4" y1="0" x2="499.4" y2="6" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="494" y1="211" x2="500" y2="211" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="499.4" y1="205" x2="499.4" y2="217" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="494" y1="{ROW2_H - 14}" x2="500" y2="{ROW2_H - 14}" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="499.4" y1="{ROW2_H - 20}" x2="499.4" y2="{ROW2_H - 8}" stroke="{cross_col}" stroke-width="1.3"/>
+{poster_text_overlay(cfg["left_poster"], left_px, ly)}
+</svg>
+'''
+
+    # --- Slice 4: Body Right (House of Esse, 500x436) ---
+    rx = right_px - 500 # 70
+    ry = right_py - ROW1_H # 34
+    svg_b_right = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["right_poster"]["title"])}">
+  <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_right}"/>
+  <!-- Outer right/bottom border + right side of center divider -->
+  <polyline points="0,{ROW2_H - 14} 486,{ROW2_H - 14} 486,0" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="0.6" y1="0" x2="0.6" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Half crosshairs at center divider -->
+  <line x1="0" y1="0" x2="6" y2="0" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0.6" y1="0" x2="0.6" y2="6" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0" y1="211" x2="6" y2="211" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0.6" y1="205" x2="0.6" y2="217" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0" y1="{ROW2_H - 14}" x2="6" y2="{ROW2_H - 14}" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0.6" y1="{ROW2_H - 20}" x2="0.6" y2="{ROW2_H - 8}" stroke="{cross_col}" stroke-width="1.3"/>
+{poster_text_overlay(cfg["right_poster"], rx, ry)}
+</svg>
+'''
+
+    return {
+        "featured-header-left.svg": svg_h_left,
+        "featured-header-cta.svg": svg_h_cta,
+        "featured-left-cafa6.svg": svg_b_left,
+        "featured-right-houseofesse.svg": svg_b_right,
+    }
 
 
 def main() -> None:
@@ -269,13 +400,9 @@ def main() -> None:
     assets = ROOT / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     (assets / "whoami-card.svg").write_text(build_whoami_svg(cfg["whoami"]), encoding="utf-8")
-    (assets / "poster-cafa6.svg").write_text(
-        build_standalone_poster_svg(cfg["featured_posters"]["cafa6"], seed=11), encoding="utf-8"
-    )
-    (assets / "poster-house-of-esse.svg").write_text(
-        build_standalone_poster_svg(cfg["featured_posters"]["house_of_esse"], seed=7), encoding="utf-8"
-    )
-    print("Generated assets/whoami-card.svg, assets/poster-cafa6.svg, and assets/poster-house-of-esse.svg")
+    for fname, content in build_featured_slices(cfg["featured_work"]).items():
+        (assets / fname).write_text(content, encoding="utf-8")
+    print("Generated whoami-card.svg and 4 featured slices.")
 
 
 if __name__ == "__main__":
