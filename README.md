@@ -159,6 +159,7 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 
 ---
 
+<!--
 <div align="center">
 
 ![Star Wars Battle of Yavin](https://raw.githubusercontent.com/RAFIRE-ESSE/RAFIRE-ESSE/main/star_wars.svg)
@@ -168,6 +169,7 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 </div>
 
 ---
+-->
 
 <div align="center">
   <i>"If you want to create something new, do not hesitate to destroy the existing one."</i><br/><br/>
