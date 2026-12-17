@@ -154,7 +154,9 @@ RAFIRE-ESSE/RAFIRE-ESSE is a ✨ special ✨ repository because its `README.md` 
 ---
 
 <div>
-<img align="left" src="./assets/featured-header-left.svg" width="76%" alt="02 // FEATURED WORK" /><a href="https://github.com/RAFIRE-ESSE?tab=repositories" target="_blank"><img align="left" src="./assets/featured-header-cta.svg" width="24%" alt="View Projects" /></a><a href="https://github.com/RAFIRE-ESSE/CAFA-6-Protein-Function-Prediction" target="_blank"><img align="left" src="./assets/featured-left-cafa6.svg" width="50%" alt="Protein Function Prediction — CAFA 6" /></a><a href="https://houseofesse.org/" target="_blank"><img align="left" src="./assets/featured-right-houseofesse.svg" width="50%" alt="House of Esse — 3D Fashion CAD" /></a>
+<img align="left" src="./assets/featured-header-left.svg" width="75.5%" alt="02 // FEATURED WORK" /><a href="https://github.com/RAFIRE-ESSE?tab=repositories" target="_blank"><img align="left" src="./assets/featured-header-cta.svg" width="24%" alt="View Projects" /></a>
+<br clear="left" />
+<a href="https://github.com/RAFIRE-ESSE/CAFA-6-Protein-Function-Prediction" target="_blank"><img align="left" src="./assets/featured-left-cafa6.svg" width="49.7%" alt="Protein Function Prediction — CAFA 6" /></a><a href="https://houseofesse.org/" target="_blank"><img align="left" src="./assets/featured-right-houseofesse.svg" width="49.8%" alt="House of Esse — 3D Fashion CAD" /></a>
 <br clear="left" />
 </div>
 
