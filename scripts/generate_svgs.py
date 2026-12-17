@@ -310,16 +310,13 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     # --- Slice 1: Header Left (760x64) ---
     svg_h_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {ROW1_H}" width="760" height="{ROW1_H}" role="img" aria-label="{esc(cfg["section_label"])}">
   <image x="0" y="0" width="760" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_left}"/>
-  <!-- Top & Left outer frame + bottom header divider -->
-  <polyline points="14,{ROW1_H} 14,12 760,12" fill="none" stroke="{border_col}" stroke-width="1.2"/>
-  <line x1="14" y1="{ROW1_H - 1}" x2="760" y2="{ROW1_H - 1}" stroke="{border_col}" stroke-width="1.2"/>
-  <!-- Label & meta -->
-  <rect x="30" y="30" width="9" height="14" fill="#6f8b4e"/>
-  <text x="48" y="42" font-family="{FONT}" font-size="14" font-weight="700" fill="#eef3e8" letter-spacing="1.4">{esc(cfg["section_label"])}</text>
-  <text x="500" y="42" text-anchor="middle" font-family="{FONT}" font-size="11.5" fill="#9fb092" letter-spacing="0.8">{esc(cfg["meta"])}</text>
-  <!-- Top half of center crosshair at x=500 -->
-  <line x1="500" y1="56" x2="500" y2="{ROW1_H}" stroke="{cross_col}" stroke-width="1.3"/>
-  <line x1="494" y1="{ROW1_H - 1}" x2="506" y2="{ROW1_H - 1}" stroke="{cross_col}" stroke-width="1.3"/>
+  <!-- Closed Header Bar Frame (Left 76%) -->
+  <polyline points="760,{ROW1_H - 6} 14,{ROW1_H - 6} 14,10 760,10" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <rect x="30" y="27" width="9" height="14" fill="#6f8b4e"/>
+  <text x="48" y="39" font-family="{FONT}" font-size="14" font-weight="700" fill="#eef3e8" letter-spacing="1.4">{esc(cfg["section_label"])}</text>
+  <text x="500" y="39" text-anchor="middle" font-family="{FONT}" font-size="11.5" fill="#9fb092" letter-spacing="0.8">{esc(cfg["meta"])}</text>
+  <line x1="500" y1="52" x2="500" y2="{ROW1_H - 6}" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="494" y1="{ROW1_H - 6}" x2="506" y2="{ROW1_H - 6}" stroke="{cross_col}" stroke-width="1.3"/>
 </svg>
 '''
 
@@ -329,13 +326,11 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     cta_x = 224 - cta_w
     svg_h_cta = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 {ROW1_H}" width="240" height="{ROW1_H}" role="img" aria-label="{cta_txt}">
   <image x="0" y="0" width="240" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_cta}"/>
-  <polyline points="0,12 226,12 226,{ROW1_H}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
-  <line x1="0" y1="{ROW1_H - 1}" x2="226" y2="{ROW1_H - 1}" stroke="{border_col}" stroke-width="1.2"/>
-  <!-- Cream CTA Button -->
-  <rect x="{cta_x + 2}" y="25" width="{cta_w}" height="28" fill="#151c10" fill-opacity="0.45"/>
-  <rect x="{cta_x}" y="23" width="{cta_w}" height="28" fill="#ebe5cc" stroke="#1b2414" stroke-width="1"/>
-  <rect x="{cta_x + 3}" y="26" width="{cta_w - 6}" height="22" fill="none" stroke="#b8b093" stroke-width="0.8"/>
-  <text x="{cta_x + cta_w / 2:.1f}" y="41" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="#141a10" letter-spacing="0.6">{cta_txt}</text>
+  <polyline points="0,10 226,10 226,{ROW1_H - 6} 0,{ROW1_H - 6}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <rect x="{cta_x + 2}" y="22" width="{cta_w}" height="28" fill="#151c10" fill-opacity="0.45"/>
+  <rect x="{cta_x}" y="20" width="{cta_w}" height="28" fill="#ebe5cc" stroke="#1b2414" stroke-width="1"/>
+  <rect x="{cta_x + 3}" y="23" width="{cta_w - 6}" height="22" fill="none" stroke="#b8b093" stroke-width="0.8"/>
+  <text x="{cta_x + cta_w / 2:.1f}" y="38" text-anchor="middle" font-family="{FONT}" font-size="11.5" font-weight="700" fill="#141a10" letter-spacing="0.6">{cta_txt}</text>
 </svg>
 '''
 
@@ -354,12 +349,12 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     ly = left_py - ROW1_H # 34
     svg_b_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["left_poster"]["title"])}">
   <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_left}"/>
-  <!-- Outer left/bottom border + left side of center divider -->
-  <polyline points="14,0 14,{ROW2_H - 14} 500,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
-  <line x1="499.4" y1="0" x2="499.4" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Closed Left Card Frame (Top/Left/Bottom + Center Divider) -->
+  <polyline points="500,8 14,8 14,{ROW2_H - 14} 500,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="499.4" y1="8" x2="499.4" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
   <!-- Half crosshairs at center divider -->
-  <line x1="494" y1="0" x2="500" y2="0" stroke="{cross_col}" stroke-width="1.3"/>
-  <line x1="499.4" y1="0" x2="499.4" y2="6" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="494" y1="8" x2="500" y2="8" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="499.4" y1="2" x2="499.4" y2="14" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="494" y1="211" x2="500" y2="211" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="499.4" y1="205" x2="499.4" y2="217" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="494" y1="{ROW2_H - 14}" x2="500" y2="{ROW2_H - 14}" stroke="{cross_col}" stroke-width="1.3"/>
@@ -373,12 +368,12 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     ry = right_py - ROW1_H # 34
     svg_b_right = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["right_poster"]["title"])}">
   <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_right}"/>
-  <!-- Outer right/bottom border + right side of center divider -->
-  <polyline points="0,{ROW2_H - 14} 486,{ROW2_H - 14} 486,0" fill="none" stroke="{border_col}" stroke-width="1.2"/>
-  <line x1="0.6" y1="0" x2="0.6" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
+  <!-- Closed Right Card Frame (Top/Right/Bottom + Center Divider) -->
+  <polyline points="0,8 486,8 486,{ROW2_H - 14} 0,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <line x1="0.6" y1="8" x2="0.6" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
   <!-- Half crosshairs at center divider -->
-  <line x1="0" y1="0" x2="6" y2="0" stroke="{cross_col}" stroke-width="1.3"/>
-  <line x1="0.6" y1="0" x2="0.6" y2="6" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0" y1="8" x2="6" y2="8" stroke="{cross_col}" stroke-width="1.3"/>
+  <line x1="0.6" y1="2" x2="0.6" y2="14" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="0" y1="211" x2="6" y2="211" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="0.6" y1="205" x2="0.6" y2="217" stroke="{cross_col}" stroke-width="1.3"/>
   <line x1="0" y1="{ROW2_H - 14}" x2="6" y2="{ROW2_H - 14}" stroke="{cross_col}" stroke-width="1.3"/>
