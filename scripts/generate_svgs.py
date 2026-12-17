@@ -309,9 +309,14 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
 
     # --- Slice 1: Header Left (760x64) ---
     svg_h_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {ROW1_H}" width="760" height="{ROW1_H}" role="img" aria-label="{esc(cfg["section_label"])}">
-  <image x="0" y="0" width="760" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_left}"/>
+  <defs>
+    <clipPath id="tl-round">
+      <path d="M 8,0 L 760,0 L 760,{ROW1_H} L 0,{ROW1_H} L 0,8 A 8,8 0 0 1 8,0 Z"/>
+    </clipPath>
+  </defs>
+  <image x="0" y="0" width="760" height="{ROW1_H}" clip-path="url(#tl-round)" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_left}"/>
   <!-- Seamless Outer Top/Left Frame + Single Header Divider -->
-  <polyline points="14,{ROW1_H} 14,12 760,12" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <path d="M 14,{ROW1_H} L 14,16 A 4,4 0 0 1 18,12 L 760,12" fill="none" stroke="{border_col}" stroke-width="1.2"/>
   <line x1="14" y1="{ROW1_H - 0.6}" x2="760" y2="{ROW1_H - 0.6}" stroke="{border_col}" stroke-width="1.2"/>
   <rect x="30" y="30" width="9" height="14" fill="#6f8b4e"/>
   <text x="48" y="42" font-family="{FONT}" font-size="14" font-weight="700" fill="#eef3e8" letter-spacing="1.4">{esc(cfg["section_label"])}</text>
@@ -324,10 +329,15 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     # --- Slice 2: Header CTA (240x64) ---
     cta_txt = esc(cfg["cta_label"])
     cta_w = max(168, len(cfg["cta_label"]) * 8 + 30)
-    cta_x = 224 - cta_w
+    cta_x = 210 - cta_w
     svg_h_cta = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 {ROW1_H}" width="240" height="{ROW1_H}" role="img" aria-label="{cta_txt}">
-  <image x="0" y="0" width="240" height="{ROW1_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_cta}"/>
-  <polyline points="0,12 226,12 226,{ROW1_H}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <defs>
+    <clipPath id="tr-round">
+      <path d="M 0,0 L 232,0 A 8,8 0 0 1 240,8 L 240,{ROW1_H} L 0,{ROW1_H} Z"/>
+    </clipPath>
+  </defs>
+  <image x="0" y="0" width="240" height="{ROW1_H}" clip-path="url(#tr-round)" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_h_cta}"/>
+  <path d="M 0,12 L 222,12 A 4,4 0 0 1 226,16 L 226,{ROW1_H}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
   <line x1="0" y1="{ROW1_H - 0.6}" x2="226" y2="{ROW1_H - 0.6}" stroke="{border_col}" stroke-width="1.2"/>
   <rect x="{cta_x + 2}" y="25" width="{cta_w}" height="28" fill="#151c10" fill-opacity="0.45"/>
   <rect x="{cta_x}" y="23" width="{cta_w}" height="28" fill="#ebe5cc" stroke="#1b2414" stroke-width="1"/>
@@ -350,9 +360,14 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     # --- Slice 3: Body Left (CAFA 6, 500x436) ---
     ly = left_py - ROW1_H # 34
     svg_b_left = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["left_poster"]["title"])}">
-  <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_left}"/>
+  <defs>
+    <clipPath id="bl-round">
+      <path d="M 0,0 L 500,0 L 500,{ROW2_H} L 8,{ROW2_H} A 8,8 0 0 1 0,{ROW2_H - 8} Z"/>
+    </clipPath>
+  </defs>
+  <image x="0" y="0" width="500" height="{ROW2_H}" clip-path="url(#bl-round)" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_left}"/>
   <!-- Seamless Left/Bottom Frame + Center Divider -->
-  <polyline points="14,0 14,{ROW2_H - 14} 500,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <path d="M 14,0 L 14,{ROW2_H - 18} A 4,4 0 0 0 18,{ROW2_H - 14} L 500,{ROW2_H - 14}" fill="none" stroke="{border_col}" stroke-width="1.2"/>
   <line x1="499.4" y1="0" x2="499.4" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
   <!-- Half crosshairs at center divider -->
   <line x1="494" y1="0.6" x2="500" y2="0.6" stroke="{cross_col}" stroke-width="1.3"/>
@@ -369,9 +384,14 @@ def build_featured_slices(cfg: dict) -> dict[str, str]:
     rx = right_px - 500 # 70
     ry = right_py - ROW1_H # 34
     svg_b_right = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {ROW2_H}" width="500" height="{ROW2_H}" role="img" aria-label="{esc(cfg["right_poster"]["title"])}">
-  <image x="0" y="0" width="500" height="{ROW2_H}" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_right}"/>
+  <defs>
+    <clipPath id="br-round">
+      <path d="M 0,0 L 500,0 L 500,{ROW2_H - 8} A 8,8 0 0 1 492,{ROW2_H} L 0,{ROW2_H} Z"/>
+    </clipPath>
+  </defs>
+  <image x="0" y="0" width="500" height="{ROW2_H}" clip-path="url(#br-round)" preserveAspectRatio="none" href="data:image/jpeg;base64,{b64_b_right}"/>
   <!-- Seamless Right/Bottom Frame + Center Divider -->
-  <polyline points="0,{ROW2_H - 14} 486,{ROW2_H - 14} 486,0" fill="none" stroke="{border_col}" stroke-width="1.2"/>
+  <path d="M 0,{ROW2_H - 14} L 482,{ROW2_H - 14} A 4,4 0 0 0 486,{ROW2_H - 18} L 486,0" fill="none" stroke="{border_col}" stroke-width="1.2"/>
   <line x1="0.6" y1="0" x2="0.6" y2="{ROW2_H - 14}" stroke="{border_col}" stroke-width="1.2"/>
   <!-- Half crosshairs at center divider -->
   <line x1="0" y1="0.6" x2="6" y2="0.6" stroke="{cross_col}" stroke-width="1.3"/>
